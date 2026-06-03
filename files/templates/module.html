@@ -1,0 +1,327 @@
+{% extends "base.html" %}
+{% block title %}{{ mod.title }} — Onboarding Hub{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .module-page {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 2.5rem 2rem;
+    }
+
+    /* Breadcrumb */
+    .breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--muted);
+        font-size: 0.85rem;
+        margin-bottom: 2rem;
+    }
+
+    .breadcrumb a {
+        color: var(--muted);
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+
+    .breadcrumb a:hover { color: var(--text); }
+    .breadcrumb span { color: var(--border); }
+
+    /* Module hero */
+    .module-hero {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 2rem;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .module-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 4px;
+        background: var(--module-color);
+        border-radius: 0 2px 2px 0;
+    }
+
+    .hero-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        background: color-mix(in srgb, var(--module-color) 12%, transparent);
+        border: 1px solid color-mix(in srgb, var(--module-color) 25%, transparent);
+        flex-shrink: 0;
+    }
+
+    .hero-body { flex: 1; }
+
+    .hero-title {
+        font-family: 'Sora', sans-serif;
+        font-size: 1.6rem;
+        font-weight: 700;
+        margin-bottom: 0.3rem;
+    }
+
+    .hero-desc { color: var(--muted); font-size: 0.9rem; }
+
+    .hero-status {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-shrink: 0;
+    }
+
+    .status-badge-complete {
+        background: rgba(16,185,129,0.15);
+        border: 1px solid rgba(16,185,129,0.3);
+        color: #6ee7b7;
+        padding: 0.4rem 0.9rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    /* Sections */
+    .sections-title {
+        font-family: 'Sora', sans-serif;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+        margin-bottom: 1.25rem;
+    }
+
+    .section-item {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        margin-bottom: 1.25rem;
+        overflow: hidden;
+        transition: border-color 0.2s;
+    }
+
+    .section-item:hover { border-color: rgba(255,255,255,0.12); }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1.25rem 1.5rem;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .section-num {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: color-mix(in srgb, var(--module-color) 15%, transparent);
+        border: 1px solid color-mix(in srgb, var(--module-color) 30%, transparent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Sora', sans-serif;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--module-color);
+        flex-shrink: 0;
+    }
+
+    .section-h-title {
+        font-family: 'Sora', sans-serif;
+        font-size: 1rem;
+        font-weight: 600;
+        flex: 1;
+        margin-left: 0.75rem;
+    }
+
+    .section-chevron {
+        color: var(--muted);
+        font-size: 0.8rem;
+        transition: transform 0.25s;
+    }
+
+    .section-body {
+        display: none;
+        padding: 0 1.5rem 1.5rem;
+        animation: fadeIn 0.2s ease;
+    }
+
+    .section-body.open { display: block; }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-6px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-image {
+        width: 100%;
+        height: 240px;
+        object-fit: cover;
+        border-radius: var(--radius-sm);
+        margin-bottom: 1rem;
+        border: 1px solid var(--border);
+        background: var(--bg3);
+    }
+
+    .section-content {
+        color: var(--muted);
+        font-size: 0.9rem;
+        line-height: 1.7;
+    }
+
+    /* Complete CTA */
+    .complete-section {
+        margin-top: 2.5rem;
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1.75rem;
+        text-align: center;
+    }
+
+    .complete-section h3 {
+        font-family: 'Sora', sans-serif;
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 0.4rem;
+    }
+
+    .complete-section p {
+        color: var(--muted);
+        font-size: 0.875rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .complete-actions {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    /* Image loading skeleton */
+    .section-image {
+        position: relative;
+    }
+
+    img.lazy-img {
+        opacity: 0;
+        transition: opacity 0.4s;
+    }
+
+    img.lazy-img.loaded { opacity: 1; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="module-page" style="--module-color: {{ mod.color }}">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <span>/</span>
+        <span>{{ mod.title }}</span>
+    </div>
+
+    <!-- Hero -->
+    <div class="module-hero">
+        <div class="hero-icon">{{ mod.icon }}</div>
+        <div class="hero-body">
+            <h1 class="hero-title">{{ mod.title }}</h1>
+            <p class="hero-desc">{{ mod.description }}</p>
+        </div>
+        <div class="hero-status">
+            {% if is_complete %}
+                <span class="status-badge-complete">✅ Completed</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Guidance sections -->
+    <p class="sections-title">{{ sections|length }} Guidance Sections</p>
+
+    {% for section in sections %}
+    <div class="section-item">
+        <div class="section-header" onclick="toggleSection(this)">
+            <div class="section-num">{{ loop.index }}</div>
+            <div class="section-h-title">{{ section.title }}</div>
+            <span class="section-chevron" id="chev-{{ loop.index }}">▼</span>
+        </div>
+        <div class="section-body {% if loop.first %}open{% endif %}" id="body-{{ loop.index }}">
+            {% if section.image_url %}
+            <img class="section-image lazy-img"
+                 data-src="{{ section.image_url }}"
+                 src=""
+                 alt="{{ section.title }}"
+                 onload="this.classList.add('loaded')">
+            {% endif %}
+            <p class="section-content">{{ section.content }}</p>
+        </div>
+    </div>
+    {% endfor %}
+
+    <!-- Complete CTA -->
+    <div class="complete-section">
+        {% if is_complete %}
+            <h3>🎉 You've completed this module!</h3>
+            <p>Great work. Head back to the dashboard to continue your onboarding journey.</p>
+            <div class="complete-actions">
+                <a href="{{ url_for('dashboard') }}" class="btn btn-primary">← Back to Dashboard</a>
+            </div>
+        {% else %}
+            <h3>Ready to move on?</h3>
+            <p>Mark this module as complete once you've read through all the guidance above.</p>
+            <div class="complete-actions">
+                <a href="{{ url_for('dashboard') }}" class="btn btn-ghost">← Back to Dashboard</a>
+                <form method="POST" action="{{ url_for('mark_complete', slug=mod.slug) }}" style="display:inline">
+                    <button type="submit" class="btn btn-success">Mark as Complete ✓</button>
+                </form>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    function toggleSection(header) {
+        const idx  = header.querySelector('.section-chevron').id.split('-')[1];
+        const body = document.getElementById('body-' + idx);
+        const chev = document.getElementById('chev-' + idx);
+        const isOpen = body.classList.contains('open');
+        body.classList.toggle('open', !isOpen);
+        chev.style.transform = isOpen ? '' : 'rotate(180deg)';
+    }
+
+    // Lazy load images when section opens
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const img = entry.target;
+                if (img.dataset.src) {
+                    img.src = img.dataset.src;
+                    observer.unobserve(img);
+                }
+            }
+        });
+    }, { rootMargin: '200px' });
+
+    document.querySelectorAll('.lazy-img').forEach(img => observer.observe(img));
+</script>
+{% endblock %}

@@ -1,0 +1,323 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Onboarding Hub{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .dashboard {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2.5rem 2rem;
+    }
+
+    /* Header */
+    .dash-header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        margin-bottom: 2.5rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .dash-greeting {
+        font-family: 'Sora', sans-serif;
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: 1.15;
+    }
+
+    .dash-greeting span { color: var(--accent); }
+
+    .dash-sub {
+        color: var(--muted);
+        font-size: 0.925rem;
+        margin-top: 0.4rem;
+    }
+
+    /* Progress overview */
+    .progress-overview {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1.25rem 1.75rem;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        min-width: 240px;
+    }
+
+    .progress-ring {
+        width: 56px;
+        height: 56px;
+        position: relative;
+        flex-shrink: 0;
+    }
+
+    .progress-ring svg { transform: rotate(-90deg); }
+
+    .progress-ring-label {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Sora', sans-serif;
+        font-weight: 700;
+        font-size: 0.9rem;
+    }
+
+    .progress-info h4 {
+        font-family: 'Sora', sans-serif;
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 0.15rem;
+    }
+
+    .progress-info p { color: var(--muted); font-size: 0.8rem; }
+
+    /* Section heading */
+    .section-heading {
+        font-family: 'Sora', sans-serif;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+        margin-bottom: 1.25rem;
+    }
+
+    /* Module grid */
+    .modules-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 1.25rem;
+    }
+
+    .module-card {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1.5rem;
+        text-decoration: none;
+        color: inherit;
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+        cursor: pointer;
+        display: block;
+    }
+
+    .module-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--module-color);
+        opacity: 0;
+        transition: opacity 0.2s;
+    }
+
+    .module-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        border-color: rgba(255,255,255,0.12);
+    }
+
+    .module-card:hover::before { opacity: 1; }
+
+    .module-card.completed {
+        border-color: rgba(16,185,129,0.25);
+    }
+
+    .module-card.completed::before {
+        background: var(--success);
+        opacity: 1;
+    }
+
+    .card-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+    }
+
+    .module-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        background: color-mix(in srgb, var(--module-color) 15%, transparent);
+        border: 1px solid color-mix(in srgb, var(--module-color) 25%, transparent);
+    }
+
+    .complete-badge {
+        background: rgba(16,185,129,0.15);
+        border: 1px solid rgba(16,185,129,0.3);
+        color: #6ee7b7;
+        font-size: 0.7rem;
+        font-weight: 600;
+        padding: 0.25rem 0.6rem;
+        border-radius: 999px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .urgent-badge {
+        background: rgba(220,38,38,0.15);
+        border: 1px solid rgba(220,38,38,0.4);
+        color: #fca5a5;
+        font-size: 0.7rem;
+        font-weight: 700;
+        padding: 0.25rem 0.6rem;
+        border-radius: 999px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50%       { opacity: 0.6; }
+    }
+
+    .module-card.urgent {
+        border-color: rgba(220,38,38,0.3);
+    }
+
+    .module-card.urgent::before {
+        background: #DC2626;
+        opacity: 1;
+    }
+
+    .module-title {
+        font-family: 'Sora', sans-serif;
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin-bottom: 0.4rem;
+    }
+
+    .module-desc {
+        color: var(--muted);
+        font-size: 0.85rem;
+        line-height: 1.5;
+        margin-bottom: 1.25rem;
+    }
+
+    .card-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .module-category {
+        font-size: 0.7rem;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        background: var(--bg3);
+        padding: 0.2rem 0.6rem;
+        border-radius: 999px;
+    }
+
+    .card-arrow {
+        color: var(--muted);
+        font-size: 1rem;
+        transition: color 0.2s, transform 0.2s;
+    }
+
+    .module-card:hover .card-arrow {
+        color: var(--accent);
+        transform: translateX(4px);
+    }
+
+    /* Noise overlay on bg */
+    body::after {
+        content: '';
+        position: fixed;
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.4;
+    }
+
+    .dashboard { position: relative; z-index: 1; }
+
+    @media (max-width: 640px) {
+        .dash-header { flex-direction: column; align-items: flex-start; }
+        .modules-grid { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+
+    <!-- Header -->
+    <div class="dash-header">
+        <div>
+            <h1 class="dash-greeting">
+                Hello, <span>{{ current_user.full_name.split()[0] }}</span> 👋
+            </h1>
+            <p class="dash-sub">Select a tool below to view onboarding guidance and get started.</p>
+        </div>
+
+        <!-- Progress ring -->
+        <div class="progress-overview">
+            {% set pct = ((completed_count / total) * 100)|int if total > 0 else 0 %}
+            {% set circumference = 2 * 3.14159 * 22 %}
+            {% set offset = circumference - (pct / 100) * circumference %}
+            <div class="progress-ring">
+                <svg width="56" height="56" viewBox="0 0 56 56">
+                    <circle cx="28" cy="28" r="22" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="4"/>
+                    <circle cx="28" cy="28" r="22" fill="none" stroke="#4F8EF7" stroke-width="4"
+                            stroke-dasharray="{{ circumference|round(1) }}"
+                            stroke-dashoffset="{{ offset|round(1) }}"
+                            stroke-linecap="round"/>
+                </svg>
+                <div class="progress-ring-label">{{ pct }}%</div>
+            </div>
+            <div class="progress-info">
+                <h4>{{ completed_count }} / {{ total }} Complete</h4>
+                <p>Keep going — you're doing great!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modules -->
+    <p class="section-heading">Your Onboarding Modules</p>
+
+    <div class="modules-grid">
+        {% for mod in modules %}
+        {% set is_done = progress.get(mod.id, 0) %}
+        {% set is_urgent = mod.slug == 'mandatory-training' and not is_done %}
+        <a href="{{ url_for('module_detail', slug=mod.slug) }}"
+           class="module-card {% if is_done %}completed{% elif is_urgent %}urgent{% endif %}"
+           style="--module-color: {{ mod.color }}">
+
+            <div class="card-top">
+                <div class="module-icon">{{ mod.icon }}</div>
+                {% if is_done %}
+                    <span class="complete-badge">✓ Done</span>
+                {% elif is_urgent %}
+                    <span class="urgent-badge">⚠ Required</span>
+                {% endif %}
+            </div>
+
+            <div class="module-title">{{ mod.title }}</div>
+            <div class="module-desc">{{ mod.description }}</div>
+
+            <div class="card-footer">
+                <span class="module-category">{{ mod.category }}</span>
+                <span class="card-arrow">→</span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
